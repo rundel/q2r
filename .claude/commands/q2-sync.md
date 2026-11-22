@@ -42,7 +42,7 @@ Report:
 - Target: release name + tag + short SHA + publish date
 - Number of commits between them, and the stable releases crossed (`git -C ../forks/q2 tag --merged <target> --no-merged <pinned> 'v*' --sort=version:refname`)
 
-CHECKPOINT 1: confirm the user wants to proceed with this target release.
+After the report, continue to Phase 2 without waiting for confirmation. The stops in steps 1, 2, 4, and 6 above still apply.
 
 ## Phase 2: Diff narrowing
 
@@ -67,18 +67,18 @@ Report per crate:
 
 Plus a separate section for any workspace `Cargo.toml` shifts worth flagging (version bumps on shared deps, new feature flags, etc.).
 
-If no files in the four crates changed, ask the user whether to proceed anyway (they may want a pure release bump for unrelated reasons).
+If no files in the four crates changed, ask the user whether to proceed with a pure release bump, recommending the bump: it keeps the pin current and shortens the range the next sync has to review.
 
 ## Phase 3: Impact analysis
 
 For each changed file in the four crates, determine whether it could affect q2r. The surfaces q2r actually touches:
 
-- `src/rust/src/lib.rs`: `pampa::readers::qmd::read` signature and return shape; `pampa::writers::native::write` signature; the `output_stream: Vec<u8>` argument.
+- `src/rust/src/lib.rs`: `pampa::readers::qmd::read` signature and return shape; `pampa::writers::qmd::write` signature.
 - `src/rust/src/diag_to_r.rs`: `DiagnosticMessage` fields, `SourceContext` / `SourceInfo` / `FileId` constructors and shape, `TextRenderOptions` fields, `map_offset` behavior, `to_text_with_options`.
 - `src/rust/src/pd_ast_to_r.rs`: Pandoc AST types (`Block`, `Inline`, attributes, new variants).
 - `src/rust/src/ts_ast_to_r.rs`: tree-sitter-qmd node kinds. Watch especially for grammar-gap promotions: any of `pandoc_math`, `pandoc_display_math`, `code_fence_content`, or the `](` lead in `target` becoming first-class named nodes. That would let us drop `@text` fallbacks (and the corresponding `to_qmd()` handlers).
 - `R/to-qmd.R`: per-kind handlers in `ts_kind_handlers`. New node kinds in `grammar.js` need handlers; renamed kinds need updates.
-- `R/diagnostic.R` (the `pampa_diagnostic` slots; diagnostics ride on the parsed object's `@diagnostics` slot, there is no wrapper result class): field mapping if `DiagnosticMessage` shape changed.
+- `R/diagnostic.R` (the `pampa_diagnostic` slots; diagnostics ride on the parsed object's `@diagnostics` slot): field mapping if `DiagnosticMessage` shape changed.
 
 If the diff is large, use parallel `Agent` calls (subagent_type=Explore) with each agent assigned a specific surface above. Otherwise read the relevant diffs directly with `git show` / `git diff`.
 
@@ -95,7 +95,7 @@ Produce a structured impact report. For each affected q2r file:
 
 Call out grammar-gap obsolescence prominently if it shows up. That has follow-on cleanup in both `ts_ast_to_r.rs` and `R/to-qmd.R`.
 
-CHECKPOINT 2: present the impact report. Ask the user to confirm the integration plan, flag anything they want to defer to a later sync, and approve proceeding.
+CHECKPOINT 1: present the impact report. Ask the user to confirm the integration plan, flag anything they want to defer to a later sync, and approve proceeding.
 
 ## Phase 4: Bump the pin
 
@@ -198,7 +198,7 @@ For each new failure that the user wants deferred (i.e. it isn't an absorption g
 
 Pre-test removals from Phase 6 also feed into this step. If a previously-skipped fixture reappears as a failure here (i.e. the upstream issue closed without the underlying behavior actually being fixed), surface it to the user — the upstream issue likely needs to be re-opened, or a follow-up filed.
 
-CHECKPOINT 3: present the test results (grouped by failure mode, with the New/Resolved/Unchanged diff vs. the prior `notes/q2-sync-notes.md` entry, and the list of skip-map edits — both removals from Phase 6 and additions from this step). If anything is failing or any snapshot moved, get sign-off before continuing.
+CHECKPOINT 2: present the test results (grouped by failure mode, with the New/Resolved/Unchanged diff vs. the prior `notes/q2-sync-notes.md` entry, and the list of skip-map edits — both removals from Phase 6 and additions from this step). If anything is failing or any snapshot moved, get sign-off before continuing.
 
 ## Phase 8: Cover absorbed behavior changes
 
@@ -222,6 +222,6 @@ Summarize:
 - Opportunities deferred (e.g., grammar-gap cleanup we noted but did not take)
 - Follow-ups: any TODO updates needed in `CLAUDE.md` (the Known risks / TODO sections), or any new memory worth recording about a behavior change.
 
-Do not commit in q2r. Leave that to the user.
+Do not commit in q2r as part of this command. When the user asks for the work to be committed or landed, follow the Version control section of `CLAUDE.md`.
 
-The one exception is `../upstream-watch`: once the suite is green (or the user has signed off at CHECKPOINT 3), commit the `deps.yaml` edit from Phase 4 there with plain git (that repo does not use GitButler) as a short imperative line like `Bump q2r q2 to v0.46.0`, and push to `main`. The push triggers the check workflow, which closes the open `q2r/q2` issue. Report the commit in the summary.
+The one exception is `../upstream-watch`: once the suite is green (or the user has signed off at CHECKPOINT 2), commit the `deps.yaml` edit from Phase 4 there with plain git (that repo does not use GitButler) as a short imperative line like `Bump q2r q2 to v0.46.0`, and push to `main`. The push triggers the check workflow, which closes the open `q2r/q2` issue. Report the commit in the summary.
