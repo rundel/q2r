@@ -13,7 +13,7 @@ test_that("frontmatter value types round-trip at the AST level", {
   )
   pd1 = parse_qmd(src)
   pd2 = parse_qmd(to_qmd(pd1))
-  expect_identical(q2r:::pandoc_to_list(pd1), q2r:::pandoc_to_list(pd2))
+  expect_identical(q2r:::pandoc_ast_list(pd1), q2r:::pandoc_ast_list(pd2))
 })
 
 test_that("meta is exposed as an inspectable pandoc_meta_value tree", {
@@ -38,7 +38,7 @@ test_that("nested map and sequence meta round-trip", {
   expect_equal(fmt@kind, "map")
   expect_true(fmt@value$html@value$toc@value)
   pd2 = parse_qmd(to_qmd(pd1))
-  expect_identical(q2r:::pandoc_to_list(pd1), q2r:::pandoc_to_list(pd2))
+  expect_identical(q2r:::pandoc_ast_list(pd1), q2r:::pandoc_ast_list(pd2))
 })
 
 test_that("a document without frontmatter has empty-map meta", {

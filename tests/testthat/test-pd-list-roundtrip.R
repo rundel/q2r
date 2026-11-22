@@ -1,9 +1,16 @@
-# Pins the R-side tagged-list <-> S7 converters (from-rust.R / to-rust.R) as
-# structural inverses, independent of pampa's writer. This catches a desync
-# between pandoc_from_list and pandoc_to_list directly, where the slow
-# writer-dependent quarto-web sweep would only surface it indirectly.
+# Pins the two halves of the R <-> Rust pandoc bridge as structural inverses,
+# independent of pampa's writer: the Rust S7 reader (r_to_pd_ast.rs, reading
+# properties through S7's native API) and the R tagged-list importer
+# (pandoc_from_list in from-rust.R). A desync between them would otherwise
+# surface only indirectly through the slow writer-dependent quarto-web sweep.
 
-test_that("pandoc_to_list / pandoc_from_list are structural inverses (rich doc)", {
+expect_s7_rt_identical = function(pd) {
+  rt = q2r:::pandoc_from_list(q2r:::pandoc_ast_list(pd))
+  expect_identical(rt@meta, pd@meta)
+  expect_identical(rt@blocks, pd@blocks)
+}
+
+test_that("the S7 reader and pandoc_from_list are inverses (rich doc)", {
   src = paste(
     "---", "title: Demo", "draft: false", "n: 3", "tags:", "  - a", "  - b",
     "---", "",
@@ -21,17 +28,15 @@ test_that("pandoc_to_list / pandoc_from_list are structural inverses (rich doc)"
   )
   pd = parse_qmd(src)
   expect_false(has_error_diagnostics(pd))
-  l = q2r:::pandoc_to_list(pd)
-  expect_identical(q2r:::pandoc_to_list(q2r:::pandoc_from_list(l)), l)
+  expect_s7_rt_identical(pd)
 })
 
-test_that("pandoc_to_list / pandoc_from_list invert across quarto-web fixtures", {
+test_that("the S7 reader and pandoc_from_list invert across quarto-web fixtures", {
   skip_if_no_quarto_web()
   for (rel in utils::head(quarto_web_files(), 40L)) {
     pd = parse_qmd(quarto_web_read(rel), quiet = TRUE)
     if (has_error_diagnostics(pd)) next
-    l = q2r:::pandoc_to_list(pd)
-    expect_identical(q2r:::pandoc_to_list(q2r:::pandoc_from_list(l)), l)
+    expect_s7_rt_identical(pd)
   }
 })
 
@@ -41,7 +46,7 @@ test_that("Figure caption short survives the converter round-trip", {
     content = pandoc_blocks(list(pandoc_plain(content = as_inlines("body"))))
   )
   doc = pandoc(blocks = pandoc_blocks(list(fig)))
-  rt = q2r:::pandoc_from_list(q2r:::pandoc_to_list(doc))@blocks@content[[1]]
+  rt = q2r:::pandoc_from_list(q2r:::pandoc_ast_list(doc))@blocks@content[[1]]
   expect_equal(ast_text(rt@caption@short), "Short")
   expect_equal(ast_text(rt@caption@long), "Long")
 })

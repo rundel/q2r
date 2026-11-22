@@ -1,4 +1,4 @@
-#' @include ts-ast.R pd-ast-pandoc.R to-rust.R
+#' @include ts-ast.R pd-ast-pandoc.R
 NULL
 
 #' Render an R-side AST back to QMD text
@@ -8,8 +8,8 @@ NULL
 #' `to_qmd()` is the single entry point for turning an R-held AST back
 #' into QMD source text. Two top-level methods are defined:
 #'
-#' * `to_qmd(pandoc)` rebuilds pampa's `Pandoc` value in Rust from the
-#'   tagged-list shape produced by the internal `pandoc_to_list()` and runs
+#' * `to_qmd(pandoc)` rebuilds pampa's `Pandoc` value in Rust, reading the
+#'   S7 object's properties directly through S7's native API, and runs
 #'   `pampa::writers::qmd::write` on it. Pampa is the sole source of
 #'   truth for QMD writing.
 #' * `to_qmd(ts_tree)` recovers source bytes by walking the tree-sitter
@@ -34,7 +34,7 @@ NULL
 to_qmd = S7::new_generic("to_qmd", "x")
 
 S7::method(to_qmd, pandoc) = function(x) {
-  raw = pampa_write_qmd_ast_impl(pandoc_to_list(x))
+  raw = pampa_write_qmd_ast_impl(x)
   if (is.null(raw$text)) {
     msg = if (length(raw$error)) {
       paste0("to_qmd(): pampa's QMD writer failed: ", raw$error)

@@ -226,7 +226,7 @@ pandoc_meta_value = S7::new_class(
     }
     # Validate @value against @kind at construction: a mismatch otherwise
     # surfaces only at write time as an opaque S7 dispatch error from deep
-    # inside meta_to_list().
+    # inside the Rust S7 reader.
     v = self@value
     scalar = function(ok) ok && length(v) == 1L && !is.na(v)
     bad = switch(self@kind,

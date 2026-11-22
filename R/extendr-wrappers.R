@@ -34,13 +34,21 @@ pampa_write_qmd_text_impl <- function(text, filename) .Call(wrap__pampa_write_qm
 
 #' Render an R-constructed Pandoc AST through pampa's QMD writer.
 #'
-#' Takes a tagged-list Pandoc AST (same shape emitted by
-#' `pampa_parse_pd_impl`), reconstructs a `pampa::pandoc::Pandoc` value,
-#' and writes it out via `pampa::writers::qmd::write`. Returns a list
+#' Takes an S7 `q2r::pandoc` object, reconstructs a `pampa::pandoc::Pandoc`
+#' value by reading its properties through S7's native API, and writes it
+#' out via `pampa::writers::qmd::write`. Returns a list
 #' with `text` (rendered QMD, or `NULL` on error) and `diagnostics`
 #' (any writer diagnostics; empty on success).
 #' @noRd
-pampa_write_qmd_ast_impl <- function(r_ast) .Call(wrap__pampa_write_qmd_ast_impl, r_ast)
+pampa_write_qmd_ast_impl <- function(pandoc) .Call(wrap__pampa_write_qmd_ast_impl, pandoc)
+
+#' Convert an S7 `q2r::pandoc` object to a pampa `Pandoc` value and back to
+#' the tagged-list shape `pampa_parse_pd_impl` emits, without writing QMD.
+#' Test-only: pins the S7 reader (`r_to_pd_ast`) as the inverse of the
+#' tagged-list exporter (`pd_ast_to_r`) independently of pampa's writer.
+#' Returns `list(pd_ast, error)`.
+#' @noRd
+pd_ast_from_s7_impl <- function(pandoc) .Call(wrap__pd_ast_from_s7_impl, pandoc)
 
 #' Pretty-print a diagnostic by reconstructing it from its slot values.
 #'

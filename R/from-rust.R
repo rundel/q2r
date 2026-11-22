@@ -337,3 +337,13 @@ ts_tree_from_list = function(x) {
   if (is.null(x)) return(NULL)
   ts_tree(root = ts_node_from_list(x))
 }
+
+# The tagged-list form of a `pandoc` as pampa sees it: the S7 object is read
+# in Rust (via S7's native property API), rebuilt as a pampa `Pandoc`, and
+# exported back as the shape `pandoc_from_list()` consumes. Used to compare
+# ASTs structurally (ignoring `@diagnostics`) in tests and the rt tools.
+pandoc_ast_list = function(x) {
+  raw = pd_ast_from_s7_impl(x)
+  if (!is.null(raw$error)) cli::cli_abort("Can't convert {.cls pandoc} to a pampa AST: {raw$error}")
+  raw$pd_ast
+}

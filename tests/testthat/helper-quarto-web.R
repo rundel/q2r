@@ -99,7 +99,7 @@ expect_ts_ast_equal = function(actual, expected) {
 expect_pd_ast_equal = function(actual, expected) {
   act_lab = testthat::quasi_label(rlang::enquo(actual),   arg = "actual")
   exp_lab = testthat::quasi_label(rlang::enquo(expected), arg = "expected")
-  if (identical(q2r:::pandoc_to_list(actual), q2r:::pandoc_to_list(expected))) {
+  if (identical(q2r:::pandoc_ast_list(actual), q2r:::pandoc_ast_list(expected))) {
     testthat::expect(TRUE, "ok")
     return(invisible(actual))
   }

@@ -1,4 +1,4 @@
-#' @include from-rust.R to-rust.R diagnostic.R pd-ast-pandoc.R ts-ast.R
+#' @include from-rust.R diagnostic.R pd-ast-pandoc.R ts-ast.R
 NULL
 
 # Read a file's exact bytes, preserving the trailing newline, any trailing

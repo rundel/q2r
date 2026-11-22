@@ -6,6 +6,7 @@ mod diag_to_r;
 mod pd_ast_to_r;
 mod pd_enums;
 mod r_to_pd_ast;
+mod s7;
 mod ts_ast_to_r;
 mod ts_query;
 
@@ -139,15 +140,15 @@ fn pampa_write_qmd_text_impl(text: &str, filename: &str) -> List {
 
 /// Render an R-constructed Pandoc AST through pampa's QMD writer.
 ///
-/// Takes a tagged-list Pandoc AST (same shape emitted by
-/// `pampa_parse_pd_impl`), reconstructs a `pampa::pandoc::Pandoc` value,
-/// and writes it out via `pampa::writers::qmd::write`. Returns a list
+/// Takes an S7 `q2r::pandoc` object, reconstructs a `pampa::pandoc::Pandoc`
+/// value by reading its properties through S7's native API, and writes it
+/// out via `pampa::writers::qmd::write`. Returns a list
 /// with `text` (rendered QMD, or `NULL` on error) and `diagnostics`
 /// (any writer diagnostics; empty on success).
 /// @noRd
 #[extendr]
-fn pampa_write_qmd_ast_impl(r_ast: Robj) -> List {
-    let pandoc = match r_to_pd_ast::pandoc_from_r(&r_ast) {
+fn pampa_write_qmd_ast_impl(pandoc: Robj) -> List {
+    let pandoc = match r_to_pd_ast::pandoc_from_r(&pandoc) {
         Ok(p) => p,
         Err(e) => {
             return list!(
@@ -168,6 +169,20 @@ fn pampa_write_qmd_ast_impl(r_ast: Robj) -> List {
             let diag_list = diags_to_list(write_diags, &ctx);
             list!(text = NULL, diagnostics = diag_list, error = NULL)
         }
+    }
+}
+
+/// Convert an S7 `q2r::pandoc` object to a pampa `Pandoc` value and back to
+/// the tagged-list shape `pampa_parse_pd_impl` emits, without writing QMD.
+/// Test-only: pins the S7 reader (`r_to_pd_ast`) as the inverse of the
+/// tagged-list exporter (`pd_ast_to_r`) independently of pampa's writer.
+/// Returns `list(pd_ast, error)`.
+/// @noRd
+#[extendr]
+fn pd_ast_from_s7_impl(pandoc: Robj) -> List {
+    match r_to_pd_ast::pandoc_from_r(&pandoc) {
+        Ok(p) => list!(pd_ast = pd_ast_to_r::pandoc_to_r(&p), error = NULL),
+        Err(e) => list!(pd_ast = NULL, error = e.to_string()),
     }
 }
 
@@ -228,6 +243,7 @@ extendr_module! {
     fn pampa_parse_ts_impl;
     fn pampa_write_qmd_text_impl;
     fn pampa_write_qmd_ast_impl;
+    fn pd_ast_from_s7_impl;
     fn pampa_diag_format_impl;
     fn ts_query_impl;
 }

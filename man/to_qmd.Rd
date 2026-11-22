@@ -24,8 +24,8 @@ of \code{ts_node}, a character vector with one string per node.
 \code{to_qmd()} is the single entry point for turning an R-held AST back
 into QMD source text. Two top-level methods are defined:
 \itemize{
-\item \code{to_qmd(pandoc)} rebuilds pampa's \code{Pandoc} value in Rust from the
-tagged-list shape produced by the internal \code{pandoc_to_list()} and runs
+\item \code{to_qmd(pandoc)} rebuilds pampa's \code{Pandoc} value in Rust, reading the
+S7 object's properties directly through S7's native API, and runs
 \verb{pampa::writers::qmd::write} on it. Pampa is the sole source of
 truth for QMD writing.
 \item \code{to_qmd(ts_tree)} recovers source bytes by walking the tree-sitter
