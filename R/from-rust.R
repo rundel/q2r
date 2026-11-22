@@ -1,31 +1,21 @@
 #' @include pd-ast-pandoc.R ts-ast.R
 NULL
 
-# Returns the `class()` vector for an S7 class, e.g. for `pandoc_str`:
-#   c("q2r::pandoc_str", "q2r::pandoc_inline", "q2r::pandoc_node", "S7_object")
-# `pd_fast` skips the S7 constructor (which would stamp this chain itself), so
-# we have to set it manually - otherwise `S7::S7_inherits()` and method dispatch
-# on parent classes break. The chain is walked once per class via `@parent` and
-# memoized in `cache` (keyed by `@name`); subsequent calls are an env lookup.
-pd_chain = local({
+# `pd_fast` and the `ts_*_fast` builders skip the S7 constructor (and so its
+# validators, which reject some reader output such as a Str holding a space), so
+# they stamp the S7 header attributes themselves: the dispatch `class` vector
+# plus the version and shared class reference S7 >= 1.0 uses to identify the
+# class. The header is copied from one default-constructed prototype per class
+# and memoized in `cache` (keyed by `@name`), so objects built here are
+# indistinguishable from constructor-built ones.
+s7_header = local({
   cache = new.env(parent = emptyenv(), hash = TRUE)
   function(cls) {
     key = cls@name
     hit = cache[[key]]
     if (!is.null(hit)) return(hit)
-    out = character()
-    cur = cls
-    repeat {
-      if (!inherits(cur, "S7_class")) break
-      if (identical(cur@name, "S7_object")) {
-        out = c(out, "S7_object")
-        break
-      }
-      out = c(out, paste0(cur@package, "::", cur@name))
-      par = cur@parent
-      if (is.null(par)) break
-      cur = par
-    }
+    proto = attributes(cls())
+    out = proto[setdiff(names(proto), names(cls@properties))]
     cache[[key]] = out
     out
   }
@@ -33,7 +23,7 @@ pd_chain = local({
 
 pd_fast = function(cls, ...) {
   o = S7::S7_object()
-  attributes(o) = c(list(class = pd_chain(cls), S7_class = cls), list(...))
+  attributes(o) = c(s7_header(cls), list(...))
   o
 }
 
@@ -291,38 +281,33 @@ pandoc_from_list = function(x) {
   )
 }
 
-ts_point_class_  = c("q2r::ts_point", "S7_object")
-ts_range_class_  = c("q2r::ts_range", "S7_object")
-ts_nodes_class_  = c("q2r::ts_nodes", "S7_object")
-ts_node_class_   = c("q2r::ts_node",  "S7_object")
-
 ts_point_fast = function(row, column) {
   o = S7::S7_object()
-  attributes(o) = list(class = ts_point_class_, S7_class = ts_point,
-                       row = row, column = column)
+  attributes(o) = c(s7_header(ts_point), list(row = row, column = column))
   o
 }
 
 ts_range_fast = function(start_byte, end_byte, start_point, end_point) {
   o = S7::S7_object()
-  attributes(o) = list(class = ts_range_class_, S7_class = ts_range,
-                       start_byte = start_byte, end_byte = end_byte,
-                       start_point = start_point, end_point = end_point)
+  attributes(o) = c(s7_header(ts_range), list(
+    start_byte = start_byte, end_byte = end_byte,
+    start_point = start_point, end_point = end_point
+  ))
   o
 }
 
 ts_nodes_fast = function(content) {
   o = S7::S7_object()
-  attributes(o) = list(class = ts_nodes_class_, S7_class = ts_nodes,
-                       content = content)
+  attributes(o) = c(s7_header(ts_nodes), list(content = content))
   o
 }
 
 ts_node_fast = function(kind, is_named, field_name, range, text, children) {
   o = S7::S7_object()
-  attributes(o) = list(class = ts_node_class_, S7_class = ts_node,
-                       kind = kind, is_named = is_named, field_name = field_name,
-                       range = range, text = text, children = children)
+  attributes(o) = c(s7_header(ts_node), list(
+    kind = kind, is_named = is_named, field_name = field_name,
+    range = range, text = text, children = children
+  ))
   o
 }
 

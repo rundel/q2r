@@ -20,7 +20,7 @@ Imports:
     cli,
     purrr,
     rlang,
-    S7,
+    S7 (>= 1.0.0),
     stats,
     stringr,
     tools,
@@ -54,7 +54,6 @@ Collate:
     'ast-summary.R'
     'cell.R'
     'table.R'
-    'to-rust.R'
     'to-qmd.R'
     'from-rust.R'
     'pampa.R'
