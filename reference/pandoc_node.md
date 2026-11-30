@@ -13,3 +13,8 @@ pandoc_block()
 
 pandoc_inline()
 ```
+
+## Value
+
+These classes are abstract and cannot be instantiated; they exist for
+`is()` predicates and S7 method dispatch.

@@ -19,7 +19,11 @@ parse_qmd(input, ast = c("pd", "ts"), quiet = FALSE, prune_errors = TRUE)
   [`ts_tree`](https://rundel.github.io/q2r/reference/ts_point.md) as
   Pandoc, render it first with
   [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) and
-  feed the result back in.
+  feed the result back in. A leading UTF-8 byte-order mark parses fine
+  but is not represented in either AST, so
+  [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) /
+  [`write_qmd()`](https://rundel.github.io/q2r/reference/read_qmd.md)
+  output never carries one.
 
 - ast:
 
@@ -30,12 +34,17 @@ parse_qmd(input, ast = c("pd", "ts"), quiet = FALSE, prune_errors = TRUE)
 
 - quiet:
 
-  If `FALSE` (the default) any error-kind diagnostics are raised as R
-  errors (after attaching diagnostics to the result), and warning-kind
-  diagnostics are emitted as R warnings. `info` and `note` diagnostics
-  are never signalled regardless of `quiet`. If `TRUE` no signal is
-  raised; diagnostics of every kind are still attached to the returned
-  object's `@diagnostics` slot.
+  If `FALSE` (the default) any error-kind diagnostics are raised as a
+  classed error (`q2r_parse_error`) whose condition carries the
+  structured
+  [`pampa_diagnostic`](https://rundel.github.io/q2r/reference/pampa_diagnostic.md)
+  records in `$diagnostics` and the parsed object in `$result` (so
+  `tryCatch(parse_qmd(x), q2r_parse_error = function(e) e$result)`
+  recovers the partial AST); warning-kind diagnostics are emitted as
+  classed warnings (`q2r_parse_warning`, also carrying `$diagnostics`).
+  `info` and `note` diagnostics are never signalled regardless of
+  `quiet`. If `TRUE` no signal is raised; diagnostics of every kind are
+  still attached to the returned object's `@diagnostics` slot.
 
 - prune_errors:
 

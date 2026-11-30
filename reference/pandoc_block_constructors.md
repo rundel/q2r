@@ -65,12 +65,99 @@ pandoc_caption_block(content = pandoc_inlines(list()))
 pandoc_custom_block(type_name = "", slots = list(), attr = pandoc_attr())
 ```
 
+## Arguments
+
+- content:
+
+  The node's children: a
+  [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  or
+  [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  wrapper, or a list of wrappers for the multi-item containers (lists,
+  line blocks, definition lists).
+
+- attr:
+
+  A
+  [`pandoc_attr`](https://rundel.github.io/q2r/reference/pandoc_support_types.md)
+  (a
+  [`pandoc_list_attributes`](https://rundel.github.io/q2r/reference/pandoc_support_types.md)
+  for `pandoc_ordered_list()`).
+
+- text:
+
+  Verbatim text content (code blocks, raw blocks).
+
+- format:
+
+  Output format name of a raw block (e.g. `"html"`).
+
+- level:
+
+  Heading level, 1-6.
+
+- caption:
+
+  A
+  [`pandoc_caption`](https://rundel.github.io/q2r/reference/pandoc_support_types.md).
+
+- colspec:
+
+  A list of
+  [`pandoc_col_spec`](https://rundel.github.io/q2r/reference/pandoc_support_types.md)
+  objects, one per column.
+
+- head, foot:
+
+  A
+  [`pandoc_table_head`](https://rundel.github.io/q2r/reference/pandoc_table_head.md)
+  /
+  [`pandoc_table_foot`](https://rundel.github.io/q2r/reference/pandoc_table_head.md).
+
+- bodies:
+
+  A list of
+  [`pandoc_table_body`](https://rundel.github.io/q2r/reference/pandoc_table_head.md)
+  objects.
+
+- meta:
+
+  A
+  [`pandoc_meta_value`](https://rundel.github.io/q2r/reference/pandoc_meta_value.md)
+  (parse-only, see Notes).
+
+- id:
+
+  Note-definition identifier.
+
+- type_name:
+
+  Custom node type name (parse-only, see Notes).
+
+- slots:
+
+  Custom node payload (never populated, see Notes).
+
+## Value
+
+An S7 object of the named block class.
+
 ## Notes
 
-`pandoc_block_metadata()` is parse-only and lossy: the reader never
-populates its `@meta` slot (it stays the empty default) and pampa's
-writer does not emit it, so it round-trips as an empty node. The slot is
-kept for forward compatibility.
+`pandoc_block_metadata()` carries a mid-document metadata block (e.g. a
+`---` fenced `_scope:` block) as a
+[`pandoc_meta_value`](https://rundel.github.io/q2r/reference/pandoc_meta_value.md)
+tree in `@meta`, and round-trips through
+[`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) via
+pampa's metadata writer.
+
+`pandoc_custom_block()` (and
+[`pandoc_custom_inline()`](https://rundel.github.io/q2r/reference/pandoc_inline_constructors.md))
+`@slots` and `@attr` are never populated from a parse: the Rust exporter
+emits only the node's `type_name`, so custom-node content is currently
+invisible to the R side, and
+[`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) cannot
+write custom nodes back.
 
 ## See also
 

@@ -83,6 +83,75 @@ pandoc_edit_comment(attr = pandoc_attr(), content = pandoc_inlines(list()))
 pandoc_custom_inline(type_name = "", slots = list(), attr = pandoc_attr())
 ```
 
+## Arguments
+
+- text:
+
+  Verbatim text content (strings, code spans, math, raw inlines).
+
+- content:
+
+  The node's inline children as a
+  [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (block children as a
+  [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  for `pandoc_note()`).
+
+- quote_type:
+
+  `"single"` or `"double"`.
+
+- citations:
+
+  A list of
+  [`pandoc_citation`](https://rundel.github.io/q2r/reference/pandoc_support_types.md)
+  objects.
+
+- attr:
+
+  A
+  [`pandoc_attr`](https://rundel.github.io/q2r/reference/pandoc_support_types.md).
+
+- math_type:
+
+  `"inline"` or `"display"`.
+
+- format:
+
+  Output format name of a raw inline (e.g. `"html"`).
+
+- url, title:
+
+  Link / image target and title.
+
+- name:
+
+  Shortcode name (e.g. `"video"`).
+
+- is_escaped:
+
+  Whether the shortcode was the escaped (verbatim-display) form.
+
+- positional_args, keyword_args:
+
+  Shortcode arg records (see Notes).
+
+- id:
+
+  Note-reference identifier.
+
+- type_name:
+
+  Custom node type name (parse-only, see Notes).
+
+- slots:
+
+  Custom node payload (never populated, see Notes).
+
+## Value
+
+An S7 object of the named inline class.
+
 ## Notes
 
 `pandoc_str()` holds a maximal run of non-whitespace characters: Pandoc

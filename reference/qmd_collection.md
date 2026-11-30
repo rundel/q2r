@@ -15,10 +15,21 @@ parse_qmd_dir(
   prune_errors = TRUE
 )
 
-write_qmd_dir(x, dir = NULL)
+write_qmd_dir(x, dir = NULL, force = FALSE)
 ```
 
 ## Arguments
+
+- docs:
+
+  For the `qmd_collection()` constructor, a named list of parsed
+  [`pandoc`](https://rundel.github.io/q2r/reference/pandoc.md)
+  documents.
+
+- paths:
+
+  For the constructor, the source file path of each document (same
+  length as `docs`).
 
 - dir:
 
@@ -47,6 +58,14 @@ write_qmd_dir(x, dir = NULL)
 - x:
 
   A `qmd_collection`.
+
+- force:
+
+  For `write_qmd_dir()`, write even when some documents in the
+  collection carry error-kind parse diagnostics. By default the write
+  aborts before touching any file, because writing an error-parsed
+  document replaces whatever pampa could not parse with the partial AST
+  it recovered.
 
 ## Value
 

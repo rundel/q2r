@@ -31,7 +31,10 @@ split_sections(x, level = 1L, ...)
 A named `list` of
 [`pandoc`](https://rundel.github.io/q2r/reference/pandoc.md) documents.
 Names follow the heading text, so two headings sharing a title yield
-repeated names; index by position to keep such sections distinct.
+repeated names; index by position to keep such sections distinct. When
+`x` is a [`pandoc`](https://rundel.github.io/q2r/reference/pandoc.md)
+document every part carries its full `@meta`, so frontmatter survives
+into rendered parts.
 
 ## Details
 

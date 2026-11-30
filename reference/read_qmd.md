@@ -7,9 +7,9 @@
 ``` r
 read_qmd(path, ast = c("pd", "ts"), ...)
 
-write_qmd(x, path)
+write_qmd(x, path, force = FALSE)
 
-edit_qmd(path, .f, ...)
+edit_qmd(path, .f, ..., force = FALSE)
 ```
 
 ## Arguments
@@ -34,6 +34,10 @@ edit_qmd(path, .f, ...)
   A [`pandoc`](https://rundel.github.io/q2r/reference/pandoc.md) or
   [`ts_tree`](https://rundel.github.io/q2r/reference/ts_point.md) object
   to render.
+
+- force:
+
+  Write even when the AST carries error-kind parse diagnostics.
 
 - .f:
 
@@ -63,6 +67,11 @@ close the parse-edit-write loop (parsermd's `as_document()` role):
   [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) and
   writes it verbatim, with no added trailing newline so the round trip
   stays byte-faithful. Returns its input invisibly so it can end a pipe.
+  When the AST carries error-kind parse diagnostics
+  ([`has_error_diagnostics()`](https://rundel.github.io/q2r/reference/has_error_diagnostics.md))
+  it aborts instead of writing, because rendering an error-parsed
+  document replaces whatever the parser could not read with the partial
+  AST it recovered; pass `force = TRUE` to write anyway.
 
 - `edit_qmd()` is the in-place one-liner: read, apply `.f`, write back.
 

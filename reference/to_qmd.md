@@ -15,19 +15,27 @@ to_qmd(x, ...)
   A [`pandoc`](https://rundel.github.io/q2r/reference/pandoc.md),
   [`ts_tree`](https://rundel.github.io/q2r/reference/ts_point.md), or
   [`ts_node`](https://rundel.github.io/q2r/reference/ts_point.md)
-  object.
+  object; also a
+  [`ts_nodes`](https://rundel.github.io/q2r/reference/ts_point.md)
+  wrapper or a plain list of `ts_node`s (e.g. a selection), which render
+  element-wise.
+
+- ...:
+
+  Unused; for future extension.
 
 ## Value
 
-A single string with the rendered QMD.
+A single string with the rendered QMD; for `ts_nodes` / lists of
+`ts_node`, a character vector with one string per node.
 
 ## Details
 
 `to_qmd()` is the single entry point for turning an R-held AST back into
 QMD source text. Two top-level methods are defined:
 
-- `to_qmd(pandoc)` rebuilds pampa's `Pandoc` value in Rust from the
-  tagged-list shape produced by `pandoc_to_list()` and runs
+- `to_qmd(pandoc)` rebuilds pampa's `Pandoc` value in Rust, reading the
+  S7 object's properties directly through S7's native API, and runs
   `pampa::writers::qmd::write` on it. Pampa is the sole source of truth
   for QMD writing.
 

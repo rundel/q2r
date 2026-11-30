@@ -14,3 +14,11 @@ pandoc_format_label(x, ...)
 - x:
 
   An AST node.
+
+- ...:
+
+  Unused; for future extension.
+
+## Value
+
+A single-line label string.

@@ -18,14 +18,14 @@ AST back to QMD (pandoc → pampa writer; ts → byte-walk over `@text`).
 ### Rust
 
 - [src/rust/src/lib.rs](https://rundel.github.io/q2r/src/rust/src/lib.rs)
-  exposes six `#[extendr]` functions (internal bindings, tagged
+  exposes seven `#[extendr]` functions (internal bindings, tagged
   `/// @noRd` so they are **not** R-exported; the R layer in
   [R/pampa.R](https://rundel.github.io/q2r/R/pampa.R),
   [R/to-qmd.R](https://rundel.github.io/q2r/R/to-qmd.R),
   [R/diagnostic.R](https://rundel.github.io/q2r/R/diagnostic.R),
   [R/ts-query.R](https://rundel.github.io/q2r/R/ts-query.R) wraps them).
   All parser entry points call
-  [`pampa::readers::qmd::read`](https://rundel.github.io/q2/crates/pampa/src/readers/qmd.rs)
+  [`pampa::readers::qmd::read`](https://rundel.github.io/forks/q2/crates/pampa/src/readers/qmd.rs)
   and convert each `DiagnosticMessage` into a structured R list via
   `diag_to_r::diag_to_r`. No pretty-printed diagnostic text is produced
   at parse time.
@@ -38,13 +38,19 @@ AST back to QMD (pandoc → pampa writer; ts → byte-walk over `@text`).
     diagnostics are still produced by running `qmd::read` and discarding
     the Pandoc result.
   - `pampa_write_qmd_text_impl(text, filename)` and
-    `pampa_write_qmd_ast_impl(r_ast)` invoke
-    `pampa::writers::qmd::write` from text input or from an
-    R-constructed tagged-list AST (reconstructed via
-    `r_to_pd_ast::pandoc_from_r`). Both return
-    `list(text, diagnostics)`. `pampa_write_qmd_ast_impl` is the binding
-    that `to_qmd(pandoc)` calls.
-  - `pampa_diag_format_impl(kind, code, title, problem, details, hints, location, source_text, source_filename, hyperlinks)`
+    `pampa_write_qmd_ast_impl(pandoc)` invoke
+    `pampa::writers::qmd::write` from text input or from an S7 `pandoc`
+    object (read directly in Rust via `r_to_pd_ast::pandoc_from_r`).
+    Both return `list(text, diagnostics)`. `pampa_write_qmd_ast_impl` is
+    the binding that `to_qmd(pandoc)` calls.
+  - `pd_ast_from_s7_impl(pandoc)` runs the S7 reader and exports the
+    result straight back as the tagged list `pampa_parse_pd_impl` emits,
+    returning `list(pd_ast, error)`. Test/tooling only: it backs the
+    internal R helper `pandoc_ast_list()`
+    ([R/from-rust.R](https://rundel.github.io/q2r/R/from-rust.R)), the
+    structural AST comparison used by `expect_pd_ast_equal`,
+    `test-pd-list-roundtrip.R`, and the `tools/rt` sweeps.
+  - `pampa_diag_format_impl(kind, code, title, problem, details, hints, location, source_text, source_filename, hyperlinks, color)`
     reconstructs a `DiagnosticMessage` from the slot values of a
     [`pampa_diagnostic`](https://rundel.github.io/q2r/R/diagnostic.R) S7
     object, builds a fresh `SourceContext` from `source_text` +
@@ -78,25 +84,36 @@ AST back to QMD (pandoc → pampa writer; ts → byte-walk over `@text`).
   cannot recover the source otherwise — on leaves (whose text is the
   sole carrier of the lexeme) and on “grammar-gap” non-leaves whose
   children do not cover the node’s full byte range (`pandoc_math`,
-  `pandoc_display_math`, `code_fence_content`, and structural leads like
-  the `](` in `target`). Everywhere else the slot is `NULL`, and the
-  text is obtainable by walking children. This is a deliberate stopgap:
-  the gap cases exist because tree-sitter-qmd parses those bytes via
-  anonymous regexes and never surfaces them as named nodes. When
-  upstream promotes them to real nodes, `@text` on non-leaves (and the
-  corresponding Rust logic here) should go away. `@text` is consumed
-  exclusively by the ts byte-walk in
+  `pandoc_display_math`, `code_fence_content`, `metadata` whose `---`
+  delimiter lines are hidden tokens around the `yaml` body child, and
+  structural leads like the `](` in `target`). Everywhere else the slot
+  is `NULL`, and the text is obtainable by walking children. This is a
+  deliberate stopgap: the gap cases exist because tree-sitter-qmd parses
+  those bytes via anonymous regexes and never surfaces them as named
+  nodes. When upstream promotes them to real nodes, `@text` on
+  non-leaves (and the corresponding Rust logic here) should go away.
+  `@text` is consumed exclusively by the ts byte-walk in
   [R/to-qmd.R](https://rundel.github.io/q2r/R/to-qmd.R).
 - [src/rust/src/r_to_pd_ast.rs](https://rundel.github.io/q2r/src/rust/src/r_to_pd_ast.rs)
-  is the inverse of `pd_ast_to_r.rs`: it reconstructs a
-  `pampa::pandoc::Pandoc` value from the tagged-list shape emitted by
-  `pandoc_to_r`. Used only by `pampa_write_qmd_ast_impl` to drive
-  pampa’s QMD writer from an R-constructed AST (e.g. a `pandoc` S7
-  object converted via `pandoc_to_list()`).
+  reconstructs a `pampa::pandoc::Pandoc` value directly from an S7
+  `pandoc` object (no intermediate R list). It dispatches on the most
+  specific class-vector entry `q2r::<name>` whose `<name>` is in its
+  `INLINE_CLASSES` / `BLOCK_CLASSES` tables, so user subclasses resolve
+  to the q2r class they extend; a new node class needs an entry there
+  and a match arm. Every property read goes through
+  [src/rust/src/s7.rs](https://rundel.github.io/q2r/src/rust/src/s7.rs),
+  which calls S7’s native `S7_get_prop` (resolved once via
+  `R_GetCCallable("S7", "S7_get_prop")`, S7 \>= 1.0.0) so custom getters
+  run exactly as `x@name` would. Each call is wrapped in
+  `R_tryCatchError` so an erroring getter comes back as a Rust `Err`
+  (reported as `reading @<prop>: <msg>`); do not use extendr’s
+  `catch_r_error` there, since it panics inside an `extern "C"` cleanup
+  callback, which aborts the process. Shortcode-argument records are
+  plain R lists and are read with list-field helpers.
 - Document metadata (`Pandoc.meta`, i.e. YAML frontmatter) round-trips
   through both converters as a value-only tagged list mirroring
   `ConfigValueKind` (`config_value_to_r` in `pd_ast_to_r.rs`,
-  `config_value_from_r` in `r_to_pd_ast.rs`), surfaced in R as a nested
+  `config_value_from_s7` in `r_to_pd_ast.rs`), surfaced in R as a nested
   [`pandoc_meta_value`](https://rundel.github.io/q2r/R/pd-ast-support.R)
   tree. Its `kind` is one of
   `string`/`int`/`real`/`bool`/`null`/`inlines`/`blocks`/`list`/`map`/`path`/`glob`/`expr`;
@@ -140,21 +157,20 @@ AST back to QMD (pandoc → pampa writer; ts → byte-walk over `@text`).
   calls to raise R warnings/errors when `quiet = FALSE`). Slots mirror
   the Rust list plus `source_text` / `source_filename`.
   `format(x, color = ...)` and `print(x, color = ...)` call back into
-  Rust via `pampa_diag_format_impl`; when `color = FALSE`, remaining
-  ANSI is stripped with
-  [`cli::ansi_strip()`](https://cli.r-lib.org/reference/ansi_strip.html).
-  `color` is **only** a display-time argument;
+  Rust via `pampa_diag_format_impl`, passing `color` as both the
+  `hyperlinks` and `color` render options, so `color = FALSE` yields
+  text with no escape sequences straight from Rust (no post-hoc
+  stripping). `color` is **only** a display-time argument;
   [`parse_qmd()`](https://rundel.github.io/q2r/reference/parse_qmd.md)
   has no `color` parameter.
 - Diagnostics ride on the parsed object’s `@diagnostics` slot
-  (`pandoc@diagnostics`, `ts_tree@diagnostics`). There is no longer a
-  wrapper `pampa_result` class.
+  (`pandoc@diagnostics`, `ts_tree@diagnostics`).
 - [R/to-qmd.R](https://rundel.github.io/q2r/R/to-qmd.R) defines the S7
   generic [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md)
   with two top-level methods:
-  - `to_qmd(pandoc)` runs `pampa_write_qmd_ast_impl(pandoc_to_list(x))`
-    — the AST is rebuilt in Rust via `r_to_pd_ast::pandoc_from_r` and
-    written out by `pampa::writers::qmd::write`. Pampa is the sole
+  - `to_qmd(pandoc)` runs `pampa_write_qmd_ast_impl(x)` — the AST is
+    rebuilt in Rust from the S7 object via `r_to_pd_ast::pandoc_from_r`
+    and written out by `pampa::writers::qmd::write`. Pampa is the sole
     source of truth for QMD writing.
   - `to_qmd(ts_tree)` recovers source bytes by walking the tree-sitter
     AST. Per-kind handlers in `ts_kind_handlers` either concatenate
@@ -167,13 +183,18 @@ AST back to QMD (pandoc → pampa writer; ts → byte-walk over `@text`).
   - Sub-tree dispatch (calling
     [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) on a
     single block / inline / `ts_node`) is not supported. See TODO.
-- [R/from-rust.R](https://rundel.github.io/q2r/R/from-rust.R) and
-  [R/to-rust.R](https://rundel.github.io/q2r/R/to-rust.R) convert
-  between the tagged-list shape that crosses the extendr boundary and
-  the S7 `pandoc` hierarchy. `pandoc_from_list` / `pandoc_to_list` are
-  the top-level entry points used by
-  [`parse_qmd()`](https://rundel.github.io/q2r/reference/parse_qmd.md)
-  and `to_qmd(pandoc)` respectively.
+- [R/from-rust.R](https://rundel.github.io/q2r/R/from-rust.R) converts
+  the tagged-list shape that `pampa_parse_pd_impl` /
+  `pampa_parse_ts_impl` return into the S7 hierarchy (`pandoc_from_list`
+  is the entry point used by
+  [`parse_qmd()`](https://rundel.github.io/q2r/reference/parse_qmd.md)).
+  Its `pd_fast` / `ts_*_fast` builders skip the S7 constructors (whose
+  validators reject some reader output, e.g. a Str holding a space) and
+  copy each class’s S7 header attributes (`class`, `_S7_version`,
+  `_S7_class`) from a cached default-constructed prototype, so parsed
+  nodes are [`identical()`](https://rdrr.io/r/base/identical.html) to
+  constructor-built ones. The reverse direction has no R side: Rust
+  reads the S7 objects itself (see `r_to_pd_ast.rs`).
 - The `pandoc` S7 hierarchy itself is defined across
   [pd-ast-pandoc.R](https://rundel.github.io/q2r/R/pd-ast-pandoc.R),
   [pd-ast-block.R](https://rundel.github.io/q2r/R/pd-ast-block.R),
@@ -258,7 +279,7 @@ are S7 generics so the same call works on either representation.
   `@text`): `is_code_cell`, `cell_engine`, `cell_label`, `cell_code`,
   `cell_options`, `set_cell_options`/`set_cell_label`, and
   `collect_code` (tangle), plus the mask predicates
-  [`is_code_cell()`](https://rundel.github.io/q2r/reference/code_cell.md)/`has_option()`/`has_engine()`.
+  [`is_code_cell()`](https://rundel.github.io/q2r/reference/code_cell.md)/[`has_option()`](https://rundel.github.io/q2r/reference/code_cell.md)/[`has_engine()`](https://rundel.github.io/q2r/reference/code_cell.md).
 - [R/table.R](https://rundel.github.io/q2r/R/table.R) bridges a
   \[`pandoc_table`\] and a base `data.frame`:
   [`as_df()`](https://rundel.github.io/q2r/reference/table_df.md)
@@ -381,22 +402,48 @@ rename without updating `configure`.
 
 ## Pampa dependency
 
-- A local working copy of `quarto-dev/q2` lives at `../q2/` (sibling of
-  this project, not embedded). It is the canonical location for
-  `/q2-sync` work and for capturing reprex output via the `pampa` CLI.
-  Cargo fetches its own copy independently — see below — so the local
-  checkout is a developer convenience, not a build dependency.
-- Pulled via a Cargo git dependency on the whole `quarto-dev/q2` repo,
-  pinned by `rev`. See
+- A local working copy of `quarto-dev/q2` lives at `../forks/q2/` (under
+  the `forks/` folder beside this project, not embedded). It is the
+  canonical location for `/q2-sync` work and for capturing reprex output
+  via the `pampa` CLI. Cargo fetches its own copy independently — see
+  below — so the local checkout is a developer convenience, not a build
+  dependency.
+- `pampa` and `tree-sitter-qmd` are pulled via a Cargo git dependency on
+  the whole `quarto-dev/q2` repo, pinned by `rev`; the other two crates
+  (`quarto-source-map`, `quarto-error-reporting`) are published to
+  crates.io and pulled by `version` (they were extracted from the q2
+  workspace and published standalone as of q2’s `bd-egcyeym9` cutover).
+  See
   [src/rust/Cargo.toml](https://rundel.github.io/q2r/src/rust/Cargo.toml).
-- A whole-repo git dep is required because `pampa` has ~15
+- A whole-repo git dep is required for `pampa` because it has ~15
   workspace-local `path = "../quarto-*"` sibling crates; vendoring or
-  depending on `pampa` alone does not resolve.
-- Current pinned commit: `76e69921baf5bfb0051467ce6a98025f2d79521f`.
-  Bumps are deliberate: update the `rev` **and** regenerate
-  `Cargo.lock`. All four q2 deps (`pampa`, `tree-sitter-qmd`,
-  `quarto-source-map`, `quarto-error-reporting`) must be bumped
-  together.
+  depending on `pampa` alone does not resolve. Its `workspace = true`
+  deps on the two published crates resolve to the same crates.io
+  `version` we declare directly, so our direct deps unify with pampa’s
+  transitive ones.
+- Current pinned commit: `ae2f49e65e91d6c083d663cb6b42368fd31856c5` (q2
+  release `v0.47.0`). `/q2-sync` tracks q2 GitHub releases: the latest
+  stable release by default, or the `nightly` prerelease on request. The
+  pin stays a `rev` set to the release tag’s commit (the `nightly` tag
+  moves, so `tag =` would not be reproducible), with a `# q2 <release>`
+  comment above it in `Cargo.toml`. Bumps are deliberate: update the
+  `rev` **and** regenerate `Cargo.lock`. Only the two git deps (`pampa`,
+  `tree-sitter-qmd`) carry a `rev` and must be bumped together; the
+  other two q2 crates (`quarto-source-map`, `quarto-error-reporting`)
+  are now consumed from crates.io by `version`
+  (`quarto-source-map 0.3.1` and `quarto-error-reporting 0.4.1` as of
+  this rev, unifying with pampa’s transitive deps) and move only when
+  their published version changes; when they do, the `version` lines in
+  `src/rust/Cargo.toml` have to move too, since pre-1.0 caret ranges
+  (`0.1.0` vs `0.2.0`) do not unify. `quarto-yaml` (also crates.io,
+  reached only transitively via `quarto-config`, `0.5.0` as of this rev,
+  now parsing via `saphyr-parser` while still yielding
+  `yaml_rust2::Yaml`) has to move in the lock with them: q2’s workspace
+  manifest has under-declared it before (`0.1.2` while the code since
+  `596ceb57` needed `0.1.3`, corrected at `c406ce5c` where all three
+  moved together), so a `cargo update -p` narrowed to the four target
+  crates can leave it stale and `quarto-config` fails to compile -
+  always include `-p quarto-yaml` in the bump.
 - `default-features = false` on `pampa` drops `terminal-support`,
   `json-filter`, `lua-filter`, `template-fs`, and (since q2#192)
   transitively the new `filters` feature these activate. Dropping
@@ -405,13 +452,16 @@ rename without updating `configure`.
   shared-library build on Linux, where v8 linkage is problematic. None
   of these features are needed for library-style parsing; disabling
   keeps builds lean and avoids Lua / subprocess linkage.
-- `quarto-source-map` is a direct dep because we construct a
-  `SourceContext` ourselves on the `Err` branch of `qmd::read` (the
-  reader only returns a context on `Ok`) and on every
+- `quarto-source-map` is a direct (crates.io `version`) dep because we
+  construct a `SourceContext` ourselves on the `Err` branch of
+  `qmd::read` (the reader only returns a context on `Ok`) and on every
   `pampa_diag_format_impl` call.
-- `quarto-error-reporting` is a direct dep because we need
-  `TextRenderOptions` (hyperlink toggle) and to
-  `Deserialize`/reconstruct `DiagnosticMessage` values.
+- `quarto-error-reporting` is a direct (crates.io `version`) dep because
+  we need `TextRenderOptions` (hyperlink toggle) and to reconstruct
+  `DiagnosticMessage` values. We reconstruct by manual struct-literal
+  construction, not serde — so the crate’s `json` wire-shape feature
+  (now default-off, dropping `schemars` from the link graph) is
+  irrelevant to us, and we depend on it with default features.
 
 ## Reverse dependency: markermd
 
@@ -460,7 +510,7 @@ rename without updating `configure`.
 - Per-kind handlers live in `ts_kind_handlers` in
   [R/to-qmd.R](https://rundel.github.io/q2r/R/to-qmd.R) and are derived
   empirically + by consulting
-  [grammar.js](https://rundel.github.io/q2/crates/tree-sitter-qmd/tree-sitter-markdown/grammar.js).
+  [grammar.js](https://rundel.github.io/forks/q2/crates/tree-sitter-qmd/tree-sitter-markdown/grammar.js).
   Extending to a new kind: run a few parses, observe how that kind’s
   children map to source bytes, and add a handler. When adjusting a
   handler, verify the round-trip property holds.
@@ -473,12 +523,17 @@ rename without updating `configure`.
   (so the handler walks children). After a mutation, `ts_rebuild_node`
   ([R/select-ts.R](https://rundel.github.io/q2r/R/select-ts.R))
   recomputes the inter-child gap whitespace for gap *containers*
-  (section / block_quote / list) and keeps verbatim `@text` only for the
-  three grammar-gap *content* kinds (`pandoc_math`,
-  `pandoc_display_math`, `code_fence_content`), where editing children
-  is a no-op on output. If upstream tree-sitter-qmd promotes those
-  anonymous regexes to named nodes, those three content fallbacks (and
-  the corresponding Rust exporter logic) can be removed.
+  (section / block_quote / list), synthesizing junction separators for
+  siblings created inside one rewrite group (insert/splice), and keeps
+  verbatim `@text` only for the three grammar-gap *content* kinds
+  (`pandoc_math`, `pandoc_display_math`, `code_fence_content`), where
+  editing children is a no-op on output. A rebuilt node’s byte ranges
+  are stale, so the tree-level mutation verbs render + reparse at
+  finalize (`ts_finalize_root`): every returned `ts_tree` is internally
+  consistent and chained verbs are safe, while `ts_node`-level verbs
+  keep a single-pass guarantee. If upstream tree-sitter-qmd promotes
+  those anonymous regexes to named nodes, those three content fallbacks
+  (and the corresponding Rust exporter logic) can be removed.
 
 ## Diagnostic rendering contract
 
@@ -489,12 +544,11 @@ rename without updating `configure`.
   above); if we ever need the original chain preserved (e.g., for
   diagnostics nested in language-block substrings), the reconstruction
   path will need to be revisited.
-- ANSI colours come from ariadne’s hardcoded config; we can’t disable
-  them at render time, so `color = FALSE` strips them afterward in R via
-  [`cli::ansi_strip()`](https://cli.r-lib.org/reference/ansi_strip.html).
-  `hyperlinks` (OSC 8) **can** be toggled at render time via
-  `TextRenderOptions.enable_hyperlinks`, which is tied to the R-side
-  `color` flag.
+- Both ANSI colour and OSC 8 hyperlinks are toggled at render time:
+  `TextRenderOptions::default().hyperlinks(..).color(..)`
+  (quarto-error-reporting 0.4.0 builds ariadne with
+  `Config::with_color(false)` when colour is off). The R-side `color`
+  flag drives both; nothing is stripped after the fact.
 
 ## Style
 
@@ -504,6 +558,13 @@ rename without updating `configure`.
 - Commit messages: one sentence, no body, no `Co-Authored-By` or other
   self-attribution trailers.
 
+## Version control
+
+This project opts in to GitButler: use `but` (following the installed
+GitButler skill) for inspection and all version-control writes, not
+plain git. Sync work lands by fast-forwarding `origin/main` directly,
+with no pull requests.
+
 ## Notes folder
 
 All ad-hoc notes, drafts, state logs, and upstream-bug write-ups live
@@ -511,7 +572,7 @@ under `notes/` (gitignored). This includes upstream issue drafts
 (`notes/GH#<NNN-or-TBD>-<short-name>.md`), the sync-failure log
 (`notes/q2-sync-notes.md`), and the running upstream issue list
 (`notes/issues.md`). Do not put these at the project root or under
-`../q2/`.
+`../forks/q2/`.
 
 Issue/PR draft filenames carry a `GH#NNN-` prefix once filed upstream
 (same prefix whether NNN is an issue number or a PR number) or `GH#TBD-`
@@ -530,21 +591,28 @@ from `QUARTO_WEB_SKIP` and verify the previously-skipped fixtures pass,
 but leave the corresponding note in `notes/done/` as a historical
 record.
 
+`notes/qmd-syntax-helper/` holds the issue draft for upstream’s
+`qmd-syntax-helper` crate: one consolidated file covering every
+grid-table conversion blind spot as a numbered section with its own
+reprex, using the same `GH#TBD-` / `GH#NNN-` naming; move it to
+`notes/done/` once filed.
+
 ## Filing q2 issues
 
 Draft upstream q2 bug reports to `notes/GH#TBD-<short-name>.md` (then
 rename to `notes/done/GH#NNN-<short-name>.md` once filed). Format:
 
-- Before running any pampa CLI command in `../q2/` for a reprex, verify
-  that `git -C ../q2 rev-parse HEAD` matches the `rev = '...'` value
-  pinned in
+- Before running any pampa CLI command in `../forks/q2/` for a reprex,
+  verify that `git -C ../forks/q2 rev-parse HEAD` matches the
+  `rev = '...'` value pinned in
   [src/rust/Cargo.toml](https://rundel.github.io/q2r/src/rust/Cargo.toml).
-  The local `../q2/` checkout is independent of the cargo-fetched build
-  cache, and a stale checkout will produce CLI output that disagrees
-  with the behavior q2r actually sees — silently leading to misdiagnosed
-  bug reports. If they differ, `git -C ../q2 checkout <pinned-rev>` (and
-  `git -C ../q2 rev-parse HEAD` again) before capturing any output for
-  the reprex.
+  The local `../forks/q2/` checkout is independent of the cargo-fetched
+  build cache, and a stale checkout will produce CLI output that
+  disagrees with the behavior q2r actually sees — silently leading to
+  misdiagnosed bug reports. If they differ,
+  `git -C ../forks/q2 checkout <pinned-rev>` (and
+  `git -C ../forks/q2 rev-parse HEAD` again) before capturing any output
+  for the reprex.
 - H1 with a one-line declarative summary of the bug. Sentence case. No
   “Title:” prefix, no headers like “Body” or “Reproduction” inside the
   file.
@@ -593,6 +661,18 @@ rename to `notes/done/GH#NNN-<short-name>.md` once filed). Format:
 - `default-features = false` has not yet been verified to build across
   all pampa library paths we call; if it fails, narrow the feature
   subset (never re-enable `lua-filter`).
+- Deep nesting overflows the R C stack before pampa’s depth guard fires.
+  pampa rejects a concrete tree deeper than 99 nodes (for nested block
+  quotes that is 96 levels, since concrete depth is the nesting count
+  plus 4) with Q-0-99, but the Rust conversion and `pd_ast_to_r`
+  recursion run on R’s main thread, and in the debug build
+  [`parse_qmd()`](https://rundel.github.io/q2r/reference/parse_qmd.md)
+  on 58 to 95 nested block quotes raises R’s
+  `segfault from C stack overflow` error instead (it was 28 levels
+  before the c406ce5c bump shrank `SourceInfo`).
+  `test-nesting-depth-limit.R` deliberately probes only 20 and 96+
+  levels; do not add cases in between without moving the parse onto a
+  spawned thread with a larger stack.
 - The diagnostic reconstruction path assumes a single-file
   `SourceContext` and `SourceInfo::Original`. Diagnostics coming from
   pampa that point into `Substring`/`Concat` sources render correctly
@@ -604,9 +684,41 @@ rename to `notes/done/GH#NNN-<short-name>.md` once filed). Format:
 
 - Restore sub-tree
   [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md)
-  dispatch (block / inline / `ts_node` rendering). Only top-level
-  `pandoc` and `ts_tree` are dispatched today; a fragment can be
-  rendered by wrapping it in a minimal `pandoc` and routing through the
-  pampa writer. The current contraction was deliberate (one source of
-  truth for QMD writing), but the ergonomic loss is real for tests and
-  tooling that want to render a sub-tree.
+  dispatch for pandoc blocks / inlines. `to_qmd(ts_node)` is registered
+  (the ts path is pure byte-recovery), so the remaining gap is pd-side
+  only: a fragment can be rendered by wrapping it in a minimal `pandoc`
+  and routing through the pampa writer. The current contraction was
+  deliberate (one source of truth for QMD writing), but the ergonomic
+  loss is real for tests and tooling that want to render a sub-tree. As
+  of `eda49bc4` pampa’s `writers::qmd` exports `write_single_block`,
+  `write_single_inline`, `write_inlines`, and `write_inlines_fragment`
+  (position-aware `#`/`>` escaping for mid-line splices), so a new
+  extendr binding could call those directly instead of wrapping the
+  fragment in a `pandoc`.
+- Opt-in meta walking for the select/rewrite verbs. Document metadata
+  (`@meta`, including `title` parsed as inlines) and nested shortcode
+  args are outside the query layer today (documented in the
+  `select_nodes` and `ast_text` help); an `include_meta =` knob (or a
+  dedicated meta verb, mirroring Pandoc Lua’s separate Meta walk) would
+  close the gap.
+- ts collections:
+  [`parse_qmd_dir()`](https://rundel.github.io/q2r/reference/qmd_collection.md)
+  has no `ast` argument and `qmd_collection` requires `pandoc` docs.
+  Supporting ts trees means relaxing the validator and auditing every
+  batch verb (several are pandoc-only).
+- A ts
+  [`ast_text()`](https://rundel.github.io/q2r/reference/ast_text.md)
+  method needs a markup-vs-text classification of tree-sitter kinds
+  (which leaf kinds are content vs syntax); until then `ast_text` on a
+  ts_tree aborts with a re-parse hint.
+- Source positions on pandoc nodes. q2r drops `source_info` from every
+  pd node, and since q2 `10e16e0c` (bd-ieldbghj) also drops
+  `Math.text_source`, a `SourceInfo` that maps each byte of `Math.text`
+  back to its source byte (the reader folds soft breaks to `\n` in
+  inline math and strips the `>` / list-indent gutter from display math,
+  so `text` is not a substring of the node span). If R users ever need
+  positions, math already has the finer-grained answer upstream: export
+  `text_source` as a table of text offset, source offset and length
+  alongside `source_info`; the reverse direction stays
+  `text_source: None` in `r_to_pd_ast.rs` (an R-edited `text` has no
+  provenance, and the writer ignores the field).

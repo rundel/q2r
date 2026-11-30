@@ -17,6 +17,10 @@ ast_sections(x, ...)
   [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
   wrapper, or a plain `list` of top-level blocks.
 
+- ...:
+
+  Unused; for future extension.
+
 ## Value
 
 A `list` with one element per top-level block, each a named character

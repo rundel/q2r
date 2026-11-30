@@ -13,19 +13,19 @@ select_children(x, ...)
 
 select_first(x, ...)
 
-walk_nodes(x, ..., .f)
+walk_nodes(x, ..., .f = NULL)
 
-map_nodes(x, ..., .f)
+map_nodes(x, ..., .f = NULL)
 
-replace_nodes(x, ..., .with)
+replace_nodes(x, ..., .with = NULL)
 
 delete_nodes(x, ...)
 
-splice_nodes(x, ..., .f)
+splice_nodes(x, ..., .f = NULL)
 
-insert_before(x, ..., .what)
+insert_before(x, ..., .what = NULL)
 
-insert_after(x, ..., .what)
+insert_after(x, ..., .what = NULL)
 ```
 
 ## Arguments
@@ -62,6 +62,14 @@ insert_after(x, ..., .what)
   The siblings to insert. May be a single node, a list of nodes, or a
   function called as `.what(node)`.
 
+## Value
+
+The selection verbs return a plain list of matching nodes
+(`select_first()` a single node or `NULL`). The mutation verbs return a
+rewritten object of the same class as `x` (a bare node may instead yield
+a list or `NULL` per the mutation contract). `walk_nodes()` returns `x`
+invisibly.
+
 ## Details
 
 A tidyselect-style API for querying and rewriting either of q2r's two
@@ -77,8 +85,20 @@ node with a per-AST data mask. The mask exposes the node's S7 slots as
 bare names (`level`, `url`, `text`, `kind`, `is_named`, ...) plus a set
 of helper functions (`is()`,
 [`has_class()`](https://rundel.github.io/q2r/reference/ast_attr.md),
-`has_id()`, `has_attr()`, `has_text()`, `has_label()`, `is_leaf()`).
-Multiple predicates are combined with `&` (logical AND).
+[`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_attr()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_text()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_label()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+`is_leaf()`). Multiple predicates are combined with `&` (logical AND).
+
+## Scope
+
+The verbs walk the document's block tree only. Document metadata
+(`@meta`, including fields like `title` that parse as inline trees) and
+the args of nested shortcodes are not visited - a predicate can never
+match inside them, and
+[`ast_text()`](https://rundel.github.io/q2r/reference/ast_text.md) does
+not include them.
 
 ## Selection verbs
 
@@ -94,8 +114,9 @@ Multiple predicates are combined with `&` (logical AND).
 
 ## Iteration and mutation verbs
 
-- `walk_nodes()` applies a side-effect function to every match; returns
-  its input invisibly.
+- `walk_nodes()` applies a side-effect function to every match in
+  pre-order (document order, parent before children) on both ASTs;
+  returns its input invisibly.
 
 - `map_nodes()` rewrites every match via `.f`. The function may return a
   single node (in-place replacement), a list of nodes (spliced in at the
@@ -131,16 +152,33 @@ The mutation walker traverses bottom-up (post-order), so when a parent
 is checked its children have already been rewritten. This matches Pandoc
 Lua filters' default.
 
+The singular support slots (a figure or table caption, a table's head
+and foot) are reachable by the mutation verbs but under a restricted
+contract: `.f` must return a node of the same class or `NULL`, which
+resets the slot to an empty instance (the slot itself cannot be removed
+or spliced).
+
 On a `ts_tree`, the three grammar-gap *content* kinds (`pandoc_math`,
 `pandoc_display_math`, `code_fence_content`) round-trip through their
 verbatim source bytes, so mutating *their* children is a no-op on
 [`to_qmd()`](https://rundel.github.io/q2r/reference/to_qmd.md) output.
 
-## Predicate helpers (only available inside `...`)
+A mutation verb applied to a whole `ts_tree` renders and reparses the
+result before returning it, so the returned tree always carries
+internally consistent byte ranges and chained mutations are safe.
+Applied to a bare
+[`ts_node`](https://rundel.github.io/q2r/reference/ts_point.md) there is
+no document to reparse: the result is reliable for a single mutation
+pass, but should be re-rendered (or the chain restructured at the tree
+level) before further mutation.
 
-These shadow nothing in the global R namespace because they are
-installed into the predicate's data mask, not the package namespace.
-Outside a `select_*`/`map_nodes`/etc. predicate they are unavailable.
+## Predicate helpers (available inside `...`)
+
+These are installed into the predicate's data mask, so inside a
+predicate they take the zero-node forms shown below (testing the current
+node). Most also exist as exported node-first functions - see
+[`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+and friends - for use on a node you already hold.
 
 - `is(<S7 class>)` honours S7 inheritance, so `is(pandoc_block)` matches
   any block. The attribute- and text-based helpers (`has_class`,
@@ -167,7 +205,8 @@ Outside a `select_*`/`map_nodes`/etc. predicate they are unavailable.
 - `has_label("fig-*")` glob-matches the node's `@attr@id`, where Quarto
   labels surface as `#id`; for code cells without an attr id it falls
   back to the cell's `label` option. The analog of parsermd's
-  `has_label()` (pandoc only).
+  [`has_label()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+  (pandoc only).
 
 - [`is_code_cell()`](https://rundel.github.io/q2r/reference/code_cell.md)
   matches an executable Quarto cell (see

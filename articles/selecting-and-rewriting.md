@@ -1,7 +1,7 @@
 # Selecting and rewriting AST nodes
 
-q2r exposes two ASTs for a QMD document: the high-level \[`pandoc`\] S7
-hierarchy and the \[`ts_tree`\] tree-sitter concrete syntax tree. The
+q2r exposes two ASTs for a QMD document: the high-level `pandoc` S7
+hierarchy and the `ts_tree` tree-sitter concrete syntax tree. The
 `select_*` / `map_nodes` / `*_nodes` API lets you query and rewrite
 either one with the same vocabulary.
 
@@ -34,7 +34,9 @@ Predicates are unquoted R expressions evaluated against each candidate
 node with a node-aware data mask. The mask exposes node slots (`level`,
 `url`, `text`, `kind`, …) and a small set of helpers (`is()`,
 [`has_class()`](https://rundel.github.io/q2r/reference/ast_attr.md),
-`has_id()`, `has_attr()`, `is_leaf()`).
+[`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_attr()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+`is_leaf()`).
 
 ``` r
 
@@ -513,9 +515,11 @@ ast_sections(doc)
 
 Two predicate helpers extend the selection mask with the same flavour as
 [`has_class()`](https://rundel.github.io/q2r/reference/ast_attr.md).
-`has_text()` greps a node’s flattened
+[`has_text()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+greps a node’s flattened
 [`ast_text()`](https://rundel.github.io/q2r/reference/ast_text.md), and
-`has_label()` glob-matches its `@attr@id` (where Quarto labels live).
+[`has_label()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+glob-matches its `@attr@id` (where Quarto labels live).
 
 ``` r
 
@@ -655,19 +659,19 @@ out = doc |> ast_filter(
 )
 
 cat(to_qmd(out))
-#> # [Intro](#intro) {#intro}
+#> # [Intro](#intro)
 #> 
 #> Some **bold** prose with a [link](https://example.com).
 #> 
 #> ::: {.callout-note}
 #> 
-#> ## [Watch out](#watch-out) {#watch-out}
+#> ## [Watch out](#watch-out)
 #> 
 #> A callout with its own *emphasised* heading.
 #> 
 #> :::
 #> 
-#> ## [Conclusion](#conclusion) {#conclusion}
+#> ## [Conclusion](#conclusion)
 #> 
 #> Final words.
 ```
@@ -841,12 +845,15 @@ The node-tree verbs
 [`select_children()`](https://rundel.github.io/q2r/reference/select_nodes.md),
 [`select_first()`](https://rundel.github.io/q2r/reference/select_nodes.md),
 [`walk_nodes()`](https://rundel.github.io/q2r/reference/select_nodes.md),
-and the mutators) dispatch on a \[`ts_tree`\] too. The mask exposes the
+and the mutators) dispatch on a `ts_tree` too. The mask exposes the
 ts-specific slots (`kind`, `is_named`, `field_name`, `text`), but the
 attribute/text mask helpers
 ([`has_class()`](https://rundel.github.io/q2r/reference/ast_attr.md),
-`has_id()`, `has_attr()`, `has_text()`, `has_label()`) and the
-document-level helpers
+[`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_attr()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_text()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_label()`](https://rundel.github.io/q2r/reference/node_predicates.md))
+and the document-level helpers
 ([`ast_summary()`](https://rundel.github.io/q2r/reference/ast_summary.md),
 [`ast_sections()`](https://rundel.github.io/q2r/reference/ast_sections.md),
 [`select_section()`](https://rundel.github.io/q2r/reference/select_section.md),
@@ -881,7 +888,7 @@ select_nodes(ts, kind == "atx_heading")
 
 For full structural pattern matching, captures, and predicates (`#eq?`,
 `#match?`, …) there’s a
-\[[`ts_query()`](https://rundel.github.io/q2r/reference/ts_query.md)\]
+[`ts_query()`](https://rundel.github.io/q2r/reference/ts_query.md)
 escape hatch that runs a tree-sitter `.scm` query directly:
 
 ``` r

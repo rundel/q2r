@@ -16,3 +16,11 @@ pandoc_children(x, ...)
 - x:
 
   An AST node.
+
+- ...:
+
+  Unused; for future extension.
+
+## Value
+
+A named list of child subtrees (possibly empty).

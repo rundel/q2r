@@ -35,7 +35,11 @@ ts_tree(root = ts_node(), language = "qmd", diagnostics = list())
 
 - row, column:
 
-  For ts_point, the 0-based row and column.
+  For ts_point, the 0-based row and column. Tree-sitter columns count
+  bytes, not characters (a multibyte character advances the column by
+  its byte length); diagnostic locations
+  ([`pampa_diagnostic`](https://rundel.github.io/q2r/reference/pampa_diagnostic.md))
+  count characters instead.
 
 - start_byte, end_byte:
 
@@ -85,3 +89,7 @@ ts_tree(root = ts_node(), language = "qmd", diagnostics = list())
 
   For ts_tree, a list of
   [pampa_diagnostic](https://rundel.github.io/q2r/reference/pampa_diagnostic.md)s.
+
+## Value
+
+An S7 object of the corresponding class.

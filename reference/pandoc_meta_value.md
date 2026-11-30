@@ -26,3 +26,7 @@ pandoc_config_value(kind = "map", value = list())
   /
   [pandoc_blocks](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
   for those kinds).
+
+## Value
+
+A `pandoc_meta_value` S7 object.

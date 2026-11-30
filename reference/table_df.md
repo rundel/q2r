@@ -22,6 +22,10 @@ as_table(df, caption = NULL, align = NULL, id = "")
   / list of blocks (returns a list of `data.frame`s, one per table found
   in document order).
 
+- ...:
+
+  Unused; for future extension.
+
 - df:
 
   A `data.frame` (or object coercible to one).
@@ -47,6 +51,9 @@ as_table(df, caption = NULL, align = NULL, id = "")
 `as_df()` returns a `data.frame` (or list thereof); `as_table()` returns
 a
 [`pandoc_table`](https://rundel.github.io/q2r/reference/pandoc_block_constructors.md).
+(Known naming wart: `as_table()` is a plain function whose first
+argument is `df`, unlike the `x`-first generics elsewhere; kept for
+backward compatibility.)
 
 ## Details
 

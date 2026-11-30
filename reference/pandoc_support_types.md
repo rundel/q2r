@@ -40,6 +40,96 @@ pandoc_cell(
 pandoc_row(attr = pandoc_attr(), cells = list())
 ```
 
+## Arguments
+
+- id:
+
+  Identifier string (`pandoc_attr`, `pandoc_citation`).
+
+- classes:
+
+  Character vector of classes (`pandoc_attr`).
+
+- attributes:
+
+  Named character vector of key = value attributes (`pandoc_attr`).
+
+- start, style, delim:
+
+  Ordered-list numbering: start index (\>= 0), style (`"Default"`,
+  `"Example"`, `"Decimal"`, `"LowerRoman"`, `"UpperRoman"`,
+  `"LowerAlpha"`, `"UpperAlpha"`), and delimiter (`"Default"`,
+  `"Period"`, `"OneParen"`, `"TwoParens"`).
+
+- mode:
+
+  Citation mode: `"NormalCitation"`, `"AuthorInText"`, or
+  `"SuppressAuthor"`.
+
+- prefix, suffix:
+
+  Citation affixes as
+  [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md).
+
+- note_num, hash:
+
+  Citation bookkeeping integers (\>= 0).
+
+- short:
+
+  `NULL` or a
+  [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (`pandoc_caption`).
+
+- long:
+
+  A
+  [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (`pandoc_caption`).
+
+- term:
+
+  A
+  [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (`pandoc_definition_item`).
+
+- defs:
+
+  A list of
+  [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (`pandoc_definition_item`).
+
+- alignment:
+
+  Column/cell alignment: `"Default"`, `"Left"`, `"Center"`, or
+  `"Right"`.
+
+- width:
+
+  `NULL` or a relative column width (`pandoc_col_spec`).
+
+- attr:
+
+  A `pandoc_attr` (`pandoc_cell`, `pandoc_row`).
+
+- row_span, col_span:
+
+  Cell spans (\>= 1).
+
+- content:
+
+  Cell content as a
+  [`pandoc_blocks`](https://rundel.github.io/q2r/reference/pandoc_blocks.md)
+  (`pandoc_cell`).
+
+- cells:
+
+  A list of `pandoc_cell` objects (`pandoc_row`).
+
+## Value
+
+An S7 object of the named support type.
+
 ## Notes
 
 For pandoc_caption, `short` is either `NULL` or a

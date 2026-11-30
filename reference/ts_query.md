@@ -31,8 +31,10 @@ ts_query(input, query_text)
 A list with one element per match. Each match is itself a named list
 whose names are the capture identifiers in `query_text` and whose values
 are [`ts_node`](https://rundel.github.io/q2r/reference/ts_point.md)
-objects. Returns [`list()`](https://rdrr.io/r/base/list.html) when no
-matches are found.
+objects. A quantified capture appears once per captured node, so a match
+can carry repeated names; use `m[names(m) == "x"]` to collect them all.
+Returns [`list()`](https://rdrr.io/r/base/list.html) when no matches are
+found.
 
 ## Details
 
@@ -44,8 +46,11 @@ one entry per match, with captures keyed by name.
 This bypasses the tidyselect-style mask entirely; use
 [`select_nodes()`](https://rundel.github.io/q2r/reference/select_nodes.md)
 if a CSS/predicate query is enough. `ts_query()` is the right tool when
-you need full structural pattern matching, captures, or predicates
-(`#eq?`, `#match?`, ...) from the tree-sitter query language.
+you need full structural pattern matching, captures, or predicates from
+the tree-sitter query language. Only the `#eq?`, `#match?`, and
+`#any-of?` predicate families (and their `#not-`/`#any-` variants) are
+evaluated by the matcher; any other predicate compiles but is ignored,
+with a warning.
 
 ## Examples
 

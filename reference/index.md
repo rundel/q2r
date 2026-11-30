@@ -20,6 +20,9 @@ renderer used by [`print()`](https://rdrr.io/r/base/print.html) /
 
 - [`pampa_diagnostic()`](https://rundel.github.io/q2r/reference/pampa_diagnostic.md)
   : Parse diagnostic produced by the pampa parser
+- [`has_error_diagnostics()`](https://rundel.github.io/q2r/reference/has_error_diagnostics.md)
+  **\[experimental\]** : Does a parsed document carry error-kind
+  diagnostics?
 
 ## Files and collections
 
@@ -49,7 +52,9 @@ tidyselect-style verbs for locating nodes by predicate. Predicates are
 unquoted expressions evaluated against a per-node data mask that exposes
 slot names and helpers (`is()`,
 [`has_class()`](https://rundel.github.io/q2r/reference/ast_attr.md),
-`has_id()`, `has_attr()`, `is_leaf()`, …).
+[`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+[`has_attr()`](https://rundel.github.io/q2r/reference/node_predicates.md),
+`is_leaf()`, …).
 
 - [`select_nodes()`](https://rundel.github.io/q2r/reference/select_nodes.md)
   [`select_descendants()`](https://rundel.github.io/q2r/reference/select_nodes.md)
@@ -64,6 +69,11 @@ slot names and helpers (`is()`,
   [`insert_after()`](https://rundel.github.io/q2r/reference/select_nodes.md)
   **\[experimental\]** : Select, filter, and rewrite nodes in a Pandoc
   or tree-sitter AST
+- [`has_id()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+  [`has_attr()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+  [`has_text()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+  [`has_label()`](https://rundel.github.io/q2r/reference/node_predicates.md)
+  **\[experimental\]** : Node-level predicate helpers
 
 ### Mutating nodes
 
@@ -145,15 +155,20 @@ options on a `pandoc_code_block`, plus
 [`collect_code()`](https://rundel.github.io/q2r/reference/code_cell.md)
 to tangle a document’s cells. Inside a predicate the mask also exposes
 [`is_code_cell()`](https://rundel.github.io/q2r/reference/code_cell.md)
-and `has_option()`.
+and
+[`has_option()`](https://rundel.github.io/q2r/reference/code_cell.md).
 
 - [`is_code_cell()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`cell_engine()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`cell_options()`](https://rundel.github.io/q2r/reference/code_cell.md)
+  [`has_option()`](https://rundel.github.io/q2r/reference/code_cell.md)
+  [`has_engine()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`cell_code()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`cell_label()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`set_cell_options()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`set_cell_label()`](https://rundel.github.io/q2r/reference/code_cell.md)
+  [`set_cell_engine()`](https://rundel.github.io/q2r/reference/code_cell.md)
+  [`set_cell_code()`](https://rundel.github.io/q2r/reference/code_cell.md)
   [`collect_code()`](https://rundel.github.io/q2r/reference/code_cell.md)
   **\[experimental\]** : Quarto code-cell helpers
 

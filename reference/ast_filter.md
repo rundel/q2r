@@ -24,11 +24,8 @@ ast_filter(x, ...)
 - ...:
 
   Named functions, where each name is an exported S7 class (e.g.
-  `pandoc_strong`, `pandoc_header`, `pandoc_block`).
-
-- .order:
-
-  Traversal direction: `"post"` (default, children rewritten before
+  `pandoc_strong`, `pandoc_header`, `pandoc_block`). `.order` selects
+  the traversal direction: `"post"` (default, children rewritten before
   parent's handler runs) or `"pre"` (parent's handler runs first; wrap
   the return value with
   [`ast_skip()`](https://rundel.github.io/q2r/reference/ast_skip.md) to

@@ -18,6 +18,10 @@ ast_text(x, ...)
   [`pandoc_inlines`](https://rundel.github.io/q2r/reference/pandoc_blocks.md),
   or list thereof.
 
+- ...:
+
+  Unused; for future extension.
+
 ## Value
 
 A single character string.
@@ -69,9 +73,16 @@ Container rules:
   [`pandoc_link`](https://rundel.github.io/q2r/reference/pandoc_inline_constructors.md),
   etc.) concatenate children without separator.
 
+- [`pandoc_quoted`](https://rundel.github.io/q2r/reference/pandoc_inline_constructors.md)
+  wraps its content in typographic quote marks, matching
+  `pandoc.utils.stringify()`.
+
 - [`pandoc_note`](https://rundel.github.io/q2r/reference/pandoc_inline_constructors.md)
   emits its block content (joined with newlines) wrapped in `[^...]` to
   flag it; rarely useful in match logic.
+
+`ast_text(pandoc)` covers the document's block tree only: `@meta` values
+(e.g. the title) and the args of nested shortcodes are not included.
 
 ## Examples
 

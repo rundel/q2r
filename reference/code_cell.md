@@ -11,6 +11,10 @@ cell_engine(x)
 
 cell_options(x)
 
+has_option(x, key, value)
+
+has_engine(x, ...)
+
 cell_code(x)
 
 cell_label(x)
@@ -18,6 +22,10 @@ cell_label(x)
 set_cell_options(x, ...)
 
 set_cell_label(x, value)
+
+set_cell_engine(x, engine)
+
+set_cell_code(x, code)
 
 collect_code(x, engine = NULL, eval_only = FALSE, label_comments = TRUE)
 ```
@@ -32,17 +40,29 @@ collect_code(x, engine = NULL, eval_only = FALSE, label_comments = TRUE)
   require an executable cell (braced engine). For `collect_code()`, any
   node or document to gather cells from.
 
-- ...:
+- key:
 
-  For `set_cell_options()`, named `key = value` option pairs.
+  For `has_option()`, the option name to look up.
 
 - value:
 
-  For `set_cell_label()`, the new label string.
+  For `set_cell_label()`, the new label string; for `has_option()`, the
+  expected option value (missing tests presence only).
+
+- ...:
+
+  For `set_cell_options()`, named `key = value` option pairs; for
+  `has_engine()`, one or more engine names.
 
 - engine:
 
-  For `collect_code()`, keep only cells with this engine.
+  For `collect_code()`, keep only cells with this engine; for
+  `set_cell_engine()`, the new engine name.
+
+- code:
+
+  For `set_cell_code()`, the new cell body: a single string or a
+  character vector of lines.
 
 - eval_only:
 
@@ -94,12 +114,27 @@ A plain fenced code block (```` ```r ````, class `r` with no braces) is
   named `key = value` pairs (a `NULL` value removes that option,
   mirroring
   [`set_attr()`](https://rundel.github.io/q2r/reference/ast_attr.md)).
+  The option block is reserialized as a whole, so `#|` comment lines
+  inside it are not preserved; `!expr` values keep their tag. If the
+  existing block is not valid YAML the setter aborts rather than
+  silently dropping the unreadable options.
 
 - `set_cell_label(x, value)` convenience for
   `set_cell_options(x, label = value)`.
 
-- `collect_code(x, ...)` tangles the code of every cell under `x` into
-  one string.
+- `set_cell_engine(x, engine)` swaps the braced engine class (e.g. `{r}`
+  to `{python}`), keeping any other classes and options.
+
+- `set_cell_code(x, code)` replaces the cell body, keeping the option
+  block; `code` is a single string or a character vector of lines.
+
+- `collect_code(x, engine = NULL, eval_only = FALSE, label_comments = TRUE)`
+  tangles the code of every cell under `x` into one string.
+
+- `has_option(x, key)` / `has_option(x, key, value)` and
+  `has_engine(x, engine)` test a cell's options and engine as ordinary
+  node-first functions (numeric option values compare across
+  integer/double).
 
 Inside a
 [`select_nodes()`](https://rundel.github.io/q2r/reference/select_nodes.md)
