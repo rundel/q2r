@@ -39,6 +39,7 @@ reference:
       lazy text renderer used by `print()` / `format()`.
     contents:
     - pampa_diagnostic
+    - has_error_diagnostics
 
   - title: Files and collections
     desc: >
@@ -62,6 +63,7 @@ reference:
       `has_class()`, `has_id()`, `has_attr()`, `is_leaf()`, ...).
     contents:
     - select_nodes
+    - node_predicates
     - walk_nodes
 
   - subtitle: Mutating nodes
