@@ -21,11 +21,13 @@ $(STATLIB):
   # package is not CRAN-targeted and ships no vendored crates.
 	# Build the project using Cargo with additional flags
 	export CARGO_HOME=$(CARGOTMP) && \
+	export CARGO_NET_GIT_FETCH_WITH_CLI=true && \
 	export LIBRARY_PATH="$(LIBRARY_PATH);$(CURDIR)/$(TARGET_DIR)/libgcc_mock" && \
 	RUSTFLAGS="$(RUSTFLAGS) --print=native-static-libs" cargo build --target=$(TARGET) --lib @PROFILE@ --manifest-path=rust/Cargo.toml --target-dir=$(TARGET_DIR)
 
 	# Generate wrappers
 	export CARGO_HOME=$(CARGOTMP) && \
+	export CARGO_NET_GIT_FETCH_WITH_CLI=true && \
 	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
 	cargo run --bin document --target $(TARGET) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
 

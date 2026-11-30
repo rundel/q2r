@@ -23,10 +23,12 @@ CARGOTMP = $(CURDIR)/.cargo
 $(STATLIB):
 
 	export CARGO_HOME=$(CARGOTMP) && \
+	export CARGO_NET_GIT_FETCH_WITH_CLI=true && \
 	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
 	@PANIC_EXPORTS@RUSTFLAGS="$(RUSTFLAGS) --print=native-static-libs" cargo build --lib @PROFILE@ --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR) @TARGET@
 
 	export CARGO_HOME=$(CARGOTMP) && \
+	export CARGO_NET_GIT_FETCH_WITH_CLI=true && \
 	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
 	cargo run --bin document --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR) @TARGET@
 
