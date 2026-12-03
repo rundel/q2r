@@ -130,16 +130,17 @@ S7::method(ast_text, pandoc_cite)        = function(x) {
   # `@content` is the citation's source text on some reader paths and empty
   # on others (pampa fills it for an in-text `-@ref` but not for `[-@ref]`),
   # so it is not a stable carrier. Flatten the keys from @citations instead,
-  # keeping the suppress-author sign and the prefix / suffix (which carry
-  # their own spacing), so has_text() / ast_summary() see the same text
-  # whichever spelling the source used.
+  # keeping the suppress-author sign and the prefix / suffix, so has_text() /
+  # ast_summary() see the same text whichever spelling the source used. The
+  # reader trims a prefix's surrounding space (as Pandoc does), so the
+  # separator before the key is restored here, as pampa's writer does.
   if (length(x@citations) == 0L) return(ast_text(x@content))
   keys = purrr::map_chr(x@citations, function(cit) {
     sign = if (identical(cit@mode, "SuppressAuthor")) "-@" else "@"
-    paste0(ast_text(cit@prefix), sign, cit@id, ast_text(cit@suffix))
+    prefix = trimws(ast_text(cit@prefix))
+    if (nzchar(prefix)) prefix = paste0(prefix, " ")
+    paste0(prefix, sign, cit@id, ast_text(cit@suffix))
   })
-  # A later citation's prefix keeps the space that followed the source `;`.
-  keys[-1L] = trimws(keys[-1L], which = "left")
   paste(keys, collapse = "; ")
 }
 
