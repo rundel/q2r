@@ -421,8 +421,8 @@ rename without updating `configure`.
   deps on the two published crates resolve to the same crates.io
   `version` we declare directly, so our direct deps unify with pampa’s
   transitive ones.
-- Current pinned commit: `ae2f49e65e91d6c083d663cb6b42368fd31856c5` (q2
-  release `v0.47.0`). `/q2-sync` tracks q2 GitHub releases: the latest
+- Current pinned commit: `aba787af5eba9cc8fe20fa16b7b48dbbd0f89074` (q2
+  release `v2.0.49`). `/q2-sync` tracks q2 GitHub releases: the latest
   stable release by default, or the `nightly` prerelease on request. The
   pin stays a `rev` set to the release tag’s commit (the `nightly` tag
   moves, so `tag =` would not be reproducible), with a `# q2 <release>`
