@@ -1,0 +1,5 @@
+::: {.list-table}
+- - [Merged]{colspan=2}
+- - a
+  - b
+:::

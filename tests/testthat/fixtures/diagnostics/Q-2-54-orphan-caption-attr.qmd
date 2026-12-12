@@ -1,0 +1,2 @@
+Term
+:   A tight definition {#tbl-x}
