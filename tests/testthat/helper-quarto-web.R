@@ -99,7 +99,9 @@ expect_ts_ast_equal = function(actual, expected) {
 expect_pd_ast_equal = function(actual, expected) {
   act_lab = testthat::quasi_label(rlang::enquo(actual),   arg = "actual")
   exp_lab = testthat::quasi_label(rlang::enquo(expected), arg = "expected")
-  if (identical(q2r:::pandoc_ast_list(actual), q2r:::pandoc_ast_list(expected))) {
+  act_list = q2r:::pandoc_ast_list(actual)
+  exp_list = q2r:::pandoc_ast_list(expected)
+  if (identical(act_list, exp_list)) {
     testthat::expect(TRUE, "ok")
     return(invisible(actual))
   }
@@ -107,8 +109,13 @@ expect_pd_ast_equal = function(actual, expected) {
   act_lines = q2r:::pandoc_tree_lines(actual)
   exp_lines = q2r:::pandoc_tree_lines(expected)
   diff = diff_ast_lines(act_lines, exp_lines, act_lab$lab, exp_lab$lab)
+  # The tree print omits colspecs and truncates long strings, so a mismatch confined to those
+  # leaves the line diff empty; fall back to a structural diff of the AST lists.
+  if (length(diff) == 0) {
+    diff = waldo::compare(act_list, exp_list, x_arg = "actual", y_arg = "expected", max_diffs = 5)
+  }
   testthat::expect(
-    length(diff) == 0,
+    FALSE,
     paste0(
       cli::format_inline(
         "pd ast mismatch (actual: {length(act_lines)} lines, expected: {length(exp_lines)} lines):"

@@ -231,8 +231,8 @@ dependencies = [
 
 [[package]]
 name = "comrak-to-pandoc"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "comrak",
  "hashlink",
@@ -727,7 +727,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "pampa"
 version = "0.0.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "ariadne",
  "async-trait",
@@ -859,7 +859,7 @@ dependencies = [
 [[package]]
 name = "quarto-ast-reconcile"
 version = "0.0.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "hashlink",
  "quarto-pandoc-types",
@@ -871,8 +871,8 @@ dependencies = [
 
 [[package]]
 name = "quarto-citeproc"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "glob",
  "hashlink",
@@ -891,7 +891,7 @@ dependencies = [
 [[package]]
 name = "quarto-config"
 version = "0.0.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "indexmap",
  "quarto-error-reporting",
@@ -904,8 +904,8 @@ dependencies = [
 
 [[package]]
 name = "quarto-csl"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "quarto-error-reporting",
  "quarto-source-map",
@@ -916,7 +916,7 @@ dependencies = [
 [[package]]
 name = "quarto-doctemplate"
 version = "0.1.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "quarto-error-reporting",
  "quarto-parse-errors",
@@ -932,7 +932,7 @@ dependencies = [
 [[package]]
 name = "quarto-error-message-macros"
 version = "0.1.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -957,8 +957,8 @@ dependencies = [
 
 [[package]]
 name = "quarto-highlight-encoding"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "serde",
  "serde_json",
@@ -967,7 +967,7 @@ dependencies = [
 [[package]]
 name = "quarto-pandoc-types"
 version = "0.0.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "hashlink",
  "indexmap",
@@ -980,7 +980,7 @@ dependencies = [
 [[package]]
 name = "quarto-parse-errors"
 version = "0.1.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "hashlink",
  "quarto-error-message-macros",
@@ -1006,15 +1006,15 @@ dependencies = [
 [[package]]
 name = "quarto-treesitter-ast"
 version = "0.1.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "tree-sitter",
 ]
 
 [[package]]
 name = "quarto-util"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "anstyle-query",
  "dirs",
@@ -1026,8 +1026,8 @@ dependencies = [
 
 [[package]]
 name = "quarto-xml"
-version = "2.0.49"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+version = "2.0.52"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "quarto-error-reporting",
  "quarto-source-map",
@@ -1440,7 +1440,7 @@ dependencies = [
 [[package]]
 name = "tree-sitter-doctemplate"
 version = "0.1.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "cc",
  "tree-sitter",
@@ -1456,7 +1456,7 @@ checksum = "009994f150cc0cd50ff54917d5bc8bffe8cad10ca10d81c34da2ec421ae61782"
 [[package]]
 name = "tree-sitter-qmd"
 version = "0.0.0"
-source = "git+https://github.com/quarto-dev/q2?rev=aba787af5eba9cc8fe20fa16b7b48dbbd0f89074#aba787af5eba9cc8fe20fa16b7b48dbbd0f89074"
+source = "git+https://github.com/quarto-dev/q2?rev=b585f468ac22a04f1451382621d2f30bf9b26cce#b585f468ac22a04f1451382621d2f30bf9b26cce"
 dependencies = [
  "cc",
  "tree-sitter",
